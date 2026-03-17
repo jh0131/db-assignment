@@ -1,4 +1,4 @@
-# DB / Assignment Gym
+# [26Sp] DB / Assignment 1
 
 ---
 
