@@ -1,4 +1,4 @@
-# DB / Assignment Hauhau
+# [26Sp] DB / Assignment 2
 
 ## 과제
 
