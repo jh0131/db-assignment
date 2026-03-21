@@ -1,0 +1,81 @@
+services:
+  db:
+    image: postgres:16
+    container_name: hauhau-dev-db-container
+    command: postgres -c shared_preload_libraries=pg_stat_statements -c pg_stat_statements.track=all -c pg_stat_statements.max=10000 -c track_io_timing=on -c jit=off
+    env_file:
+      - ${PWD}/.env.dev
+    volumes:
+      - ${PWD}/shared/dbfiles:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "psql -U ${POSTGRES_USER} -d ${POSTGRES_DB} -c 'SELECT 1'"]
+      interval: 3s
+      timeout: 30s
+      retries: 10
+    networks:
+      - hauhau-dev-network
+  backend:
+    image: hauhau-dev-backend:latest
+    container_name: hauhau-dev-backend-container
+    build:
+      context: ${PWD}/backend
+      dockerfile: Dockerfile.dev
+    command: ./scripts/entry.backend.dev.sh
+    env_file:
+      - ${PWD}/.env.dev
+    volumes:
+      - ${PWD}/backend:/app
+      - ${PWD}/shared/logfiles:/shared/logfiles
+      - ${PWD}/shared/datafiles:/shared/datafiles
+      - hauhau-dev-backend-venv:/app/.venv
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health/"]
+      interval: 3s
+      timeout: 30s
+      retries: 10
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - hauhau-dev-network
+  frontend:
+    image: hauhau-dev-frontend:latest
+    container_name: hauhau-dev-frontend-container
+    build:
+      context: ${PWD}/frontend
+      dockerfile: Dockerfile.dev
+    env_file:
+      - ${PWD}/.env.dev
+    ports:
+      - 5173:5173
+    volumes:
+      - ${PWD}/frontend/src:/app/src
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5173/"]
+      interval: 3s
+      timeout: 30s
+      retries: 10
+    networks:
+      - hauhau-dev-network
+  nginx:
+    image: nginx:1.28-alpine-slim
+    container_name: hauhau-dev-nginx-container
+    env_file:
+      - ${PWD}/.env.dev
+    ports:
+      - 80:80
+    volumes:
+      - ${PWD}/confs/dev.conf:/etc/nginx/conf.d/default.conf
+      - ${PWD}/shared/logfiles:/shared/logfiles
+    depends_on:
+      backend:
+        condition: service_healthy
+      frontend:
+        condition: service_healthy
+    networks:
+      - hauhau-dev-network
+networks:
+  hauhau-dev-network:
+    driver: bridge
+volumes:
+  hauhau-dev-backend-venv:

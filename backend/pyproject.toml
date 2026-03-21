@@ -1,0 +1,12 @@
+[project]
+name = "hauhau-backend"
+version = "0.1.0"
+description = "Hauhau Backend"
+requires-python = ">=3.13"
+dependencies = [
+    "flask>=3.1.2",
+    "gunicorn>=24.1.1",
+    "konlpy>=0.6.0",
+    "psycopg2-binary>=2.9.11",
+    "tqdm>=4.67.1",
+]
