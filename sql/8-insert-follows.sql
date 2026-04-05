@@ -1,1 +1,2 @@
-;
+INSERT INTO follows VALUES (1, 2);
+INSERT INTO follows VALUES (2, 1);

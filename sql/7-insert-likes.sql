@@ -1,1 +1,2 @@
-;
+INSERT INTO likes VALUES (1, 2);
+INSERT INTO likes VALUES (2, 1);
