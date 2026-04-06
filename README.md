@@ -267,7 +267,7 @@ docker volume rm db-assignment-gym_db-data
 
 ### `15-select-post.sql`
 
-1번 사용자가 팔로우 중인 사용자가 작성한 포스트를 모두 가져오시오 (포스트 ID 역순).
+1번 사용자가 팔로우 중인 사용자들이 작성한 포스트의 ID와 내용을 모두 가져오시오 (포스트 ID 역순).
 
 ### `16-drop-post.sql`
 
