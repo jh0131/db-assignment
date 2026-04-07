@@ -1,5 +1,5 @@
 CREATE TABLE likes (
-    pid INT REFERENCES post(aid)     ON DELETE CASCADE,
+    pid INT REFERENCES post(pid) ON DELETE CASCADE,
     aid INT REFERENCES account(aid)  ON DELETE CASCADE,
     PRIMARY KEY (pid, aid)
 );
