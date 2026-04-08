@@ -13,7 +13,7 @@
 2. [60pt] 구현
 
     * GitHub Classroom의 자동 채점 점수 기준, 비율로 환산 (총 20개의 테스트 케이스)
-    * [각 5pt] 각 SQL문 구현
+    * [각 3pt] 각 SQL문 구현
 
 3. [20pt] LaTeX 형식으로 보고서 작성
 
@@ -268,7 +268,7 @@ docker volume rm db-assignment-gym_db-data
 
 ### `15-select-post.sql`
 
-1번 사용자가 팔로우 중인 사용자가 작성한 포스트를 모두 가져오시오 (포스트 ID 역순).
+1번 사용자가 팔로우 중인 사용자들이 작성한 포스트의 ID와 내용을 모두 가져오시오 (포스트 ID 역순).
 
 ### `16-drop-post.sql`
 
