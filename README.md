@@ -1,4 +1,4 @@
-# DB / Assignment Movie
+# [26Sp] DB / Assignment 3
 
 ## 과제
 
