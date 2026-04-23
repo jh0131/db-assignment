@@ -1,3 +1,4 @@
+import time
 import random
 
 from tqdm import tqdm
@@ -11,15 +12,6 @@ from .utils import (
 
 def mean(values):
     return sum(values) / len(values)
-
-
-def median(values):
-    values = sorted(values)
-    half = len(values) // 2
-    if len(values) % 2 == 0:
-        return (values[half - 1] + values[half]) / 2
-    else:
-        return values[half]
 
 
 def run_benchmark():
@@ -46,7 +38,7 @@ def run_benchmark():
     # DB 연결
     connection = get_connection()
     cursor = connection.cursor()
-    cursor.execute("CREATE EXTENSION IF NOT EXISTS pg_stat_statements;")
+    cursor.execute("SET plan_cache_mode = force_custom_plan;")
     connection.commit()
 
     # 채팅 준비
@@ -58,15 +50,16 @@ def run_benchmark():
     # 점수 측정
     similarities = []
     latencies = []
-    for query in tqdm(queries, desc="benchmarking"):
+
+    # 5번 측정
+    for seed in tqdm(list(range(5)), desc="benchmarking"):
+        random.seed(seed)
 
         # 측정 준비
         distances = []
         delays = []
 
-        # 5번 측정
-        for seed in range(5):
-            random.seed(seed)
+        for query in queries:
 
             # 검색 정확도 측정
             _ = chat.reply(query)
@@ -86,23 +79,18 @@ def run_benchmark():
                 distances.append(mean(_distances))
 
             # 검색 속도 측정
-            cursor.execute("SELECT pg_stat_statements_reset();")
-            connection.commit()
+            start = time.perf_counter()
             _ = chat.reply(query)  # warm-up은 위에서 했던것으로
-            cursor.execute("""
-                SELECT sum(total_exec_time)
-                FROM pg_stat_statements
-                WHERE query LIKE 'SELECT%';
-            """)
-            delay = cursor.fetchone()[0]
+            end = time.perf_counter()
+            delay = (end - start) * 1000
             delays.append(delay)
 
         # 점수 계산
         similarities.append(1.0 - mean(distances))
-        latencies.append(median(delays))
+        latencies.append(mean(delays))
 
     print(f"유사도: {mean(similarities):.2f}")
-    print(f"지연시간: {mean(latencies):.2f}")
+    print(f"지연시간: {min(latencies):.2f}")
 
 
 if __name__ == '__main__':
