@@ -1,3 +1,4 @@
 SELECT id
 FROM term
-WHERE content = %s;
+WHERE content = %s
+LIMIT 1;
