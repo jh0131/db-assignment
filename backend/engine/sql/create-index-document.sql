@@ -1,2 +1,2 @@
-CREATE INDEX idx_document_id
+CREATE UNIQUE INDEX idx_document_id
 ON document (id);

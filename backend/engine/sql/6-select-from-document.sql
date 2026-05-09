@@ -1,3 +1,4 @@
 SELECT question, answer
 FROM document
-WHERE id = %s;
+WHERE id = %s
+LIMIT 1;

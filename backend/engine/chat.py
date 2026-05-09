@@ -47,6 +47,7 @@ class Chat:
 
         # 검색
         query_terms = self.tokenize(query)
+        self._query_text = ' '.join(query_terms)
         query_terms_filtered = [
             term for term in query_terms
             if term not in self.nis
@@ -83,39 +84,45 @@ class Chat:
         return answer
 
     def get_tids_from_terms(self, terms: list[str]) -> list[int]:
-        tids = []
+        if not terms:
+            return []
         # TODO: 여기를 자유롭게 수정
         # ====================
-        sql = get_sql('4-select-from-term')
-        for term in terms:
-            self.cursor.execute(sql, (term,))
-            rows = self.cursor.fetchall()
-            tids.extend([row[0] for row in rows])
+        sql = get_sql('select-terms-bulk')
+        self.cursor.execute(sql, (terms,))
+        rows = self.cursor.fetchall()
+        tids = [row[0] for row in rows]
         # ====================
         return tids
 
     def search_dids_from_tids(self, tids: list[int]) -> list[int]:
+        if not tids:
+            return []
         dids = []
         # TODO: 여기를 자유롭게 수정
         # 단, posting limit 값을 여기서 임의로 변경할 경우 0점 처리될 수 있음
         # ====================
-        sql = get_sql('5-select-from-posting')
-        for tid in tids:
-            self.cursor.execute(sql, (tid,))
-            rows = self.cursor.fetchall()
-            rows = rows[:self.posting_limit]
-            dids.extend([row[0] for row in rows])
+        sql = get_sql('select-postings-ranked')
+        self.cursor.execute(sql, (
+            tids,
+            self.posting_limit,
+            len(getattr(self, '_query_text', '')),
+            self.posting_limit,
+        ))
+        rows = self.cursor.fetchall()
+        dids = [row[0] for row in rows]
         # ====================
         return dids
 
     def get_qa_pairs_from_dids(self, dids: list[int]) -> list[tuple[str, str]]:
+        if not dids:
+            return []
         qa_pairs = []
         # TODO: 여기를 자유롭게 수정
         # ====================
-        sql = get_sql('6-select-from-document')
-        for did in dids:
-            self.cursor.execute(sql, (did,))
-            rows = self.cursor.fetchall()
-            qa_pairs.extend([row for row in rows])
+        sql = get_sql('select-documents-bulk')
+        self.cursor.execute(sql, (dids,))
+        rows = self.cursor.fetchall()
+        qa_pairs = [row for row in rows]
         # ====================
         return qa_pairs
