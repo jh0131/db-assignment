@@ -34,40 +34,26 @@ def load_nis():
 
 
 def calc_levenshtein(s, t):
-    original_max_length = max(len(s), len(t))
-    if not len(s):
-        return 1
-    if not len(t):
-        return 1
-
-    start = 0
-    while start < len(s) and start < len(t) and s[start] == t[start]:
-        start += 1
-    s = s[start:]
-    t = t[start:]
-
-    while s and t and s[-1] == t[-1]:
-        s = s[:-1]
-        t = t[:-1]
-
     n, m = len(s), len(t)
     if not n:
-        return m / original_max_length
+        return 1
     if not m:
-        return n / original_max_length
-    if m > n:
-        s, t = t, s
-        n, m = m, n
-
-    previous = list(range(m + 1))
-    for i, sc in enumerate(s, start=1):
-        current = [i] + [0] * m
-        for j, tc in enumerate(t, start=1):
-            insert_cost = current[j - 1] + 1
-            delete_cost = previous[j] + 1
-            replace_cost = previous[j - 1] + int(sc != tc)
-            current[j] = min(insert_cost, delete_cost, replace_cost)
-        previous = current
-
-    distance = previous[m]
-    return distance / original_max_length
+        return 1
+    d = [[0] * (m + 1) for _ in range(n + 1)]
+    p = [[0] * m for _ in range(n)]
+    for i in range(n + 1):
+        d[i][0] = i
+    for j in range(m + 1):
+        d[0][j] = j
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            c = [
+                d[i - 1][j] + 1,
+                d[i][j - 1] + 1,
+                d[i - 1][j - 1] + 1 - int(s[i - 1] == t[j - 1])
+            ]
+            k = min(range(len(c)), key=c.__getitem__)
+            d[i][j] = c[k]
+            p[i - 1][j - 1] = k
+    distance = int(d[n][m])
+    return distance / max(n, m)
