@@ -47,7 +47,6 @@ class Chat:
 
         # 검색
         query_terms = self.tokenize(query)
-        self._query_text = ' '.join(query_terms)
         query_terms_filtered = [
             term for term in query_terms
             if term not in self.nis
@@ -88,6 +87,7 @@ class Chat:
             return []
         # TODO: 여기를 자유롭게 수정
         # ====================
+        self._query_text = ' '.join(terms)
         sql = get_sql('select-terms-bulk')
         self.cursor.execute(sql, (terms,))
         rows = self.cursor.fetchall()
