@@ -87,8 +87,9 @@ class Chat:
             return []
         # TODO: 여기를 자유롭게 수정
         # ====================
-        self._query_text = ' '.join(terms)
-        sql = get_sql('select-terms-bulk')
+        if not hasattr(self, '_sql_select_terms_bulk'):
+            self._sql_select_terms_bulk = get_sql('select-terms-bulk')
+        sql = self._sql_select_terms_bulk
         self.cursor.execute(sql, (terms,))
         rows = self.cursor.fetchall()
         tids = [row[0] for row in rows]
@@ -102,15 +103,12 @@ class Chat:
         # TODO: 여기를 자유롭게 수정
         # 단, posting limit 값을 여기서 임의로 변경할 경우 0점 처리될 수 있음
         # ====================
-        sql = get_sql('select-postings-ranked')
-        self.cursor.execute(sql, (
-            tids,
-            self.posting_limit,
-            len(getattr(self, '_query_text', '')),
-            self.posting_limit,
-        ))
+        if not hasattr(self, '_sql_select_postings_bulk'):
+            self._sql_select_postings_bulk = get_sql('select-postings-bulk')
+        sql = self._sql_select_postings_bulk
+        self.cursor.execute(sql, (tids, self.posting_limit))
         rows = self.cursor.fetchall()
-        dids = [row[0] for row in rows]
+        dids = [row[2] for row in rows]
         # ====================
         return dids
 
@@ -120,9 +118,20 @@ class Chat:
         qa_pairs = []
         # TODO: 여기를 자유롭게 수정
         # ====================
-        sql = get_sql('select-documents-bulk')
-        self.cursor.execute(sql, (dids,))
+        unique_dids = list(dict.fromkeys(dids))
+        if not hasattr(self, '_sql_select_documents_bulk'):
+            self._sql_select_documents_bulk = get_sql('select-documents-bulk')
+        sql = self._sql_select_documents_bulk
+        self.cursor.execute(sql, (unique_dids,))
         rows = self.cursor.fetchall()
-        qa_pairs = [row for row in rows]
+        documents = {
+            did: (question, answer)
+            for did, question, answer in rows
+        }
+        qa_pairs = [
+            documents[did]
+            for did in dids
+            if did in documents
+        ]
         # ====================
         return qa_pairs
