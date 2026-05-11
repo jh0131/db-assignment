@@ -87,6 +87,7 @@ class Chat:
             return []
         # TODO: 여기를 자유롭게 수정
         # ====================
+        self._query_length = len(' '.join(terms))
         if not hasattr(self, '_sql_select_terms_bulk'):
             self._sql_select_terms_bulk = get_sql('select-terms-bulk')
         sql = self._sql_select_terms_bulk
@@ -103,12 +104,17 @@ class Chat:
         # TODO: 여기를 자유롭게 수정
         # 단, posting limit 값을 여기서 임의로 변경할 경우 0점 처리될 수 있음
         # ====================
-        if not hasattr(self, '_sql_select_postings_bulk'):
-            self._sql_select_postings_bulk = get_sql('select-postings-bulk')
-        sql = self._sql_select_postings_bulk
-        self.cursor.execute(sql, (tids, self.posting_limit))
+        if not hasattr(self, '_sql_select_ranked_dids'):
+            self._sql_select_ranked_dids = get_sql('select-ranked-dids')
+        sql = self._sql_select_ranked_dids
+        self.cursor.execute(sql, (
+            tids,
+            self.posting_limit,
+            getattr(self, '_query_length', 0),
+            self.posting_limit,
+        ))
         rows = self.cursor.fetchall()
-        dids = [row[2] for row in rows]
+        dids = [row[0] for row in rows]
         # ====================
         return dids
 
