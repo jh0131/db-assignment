@@ -1,0 +1,9 @@
+*.pyc
+.DS_Store
+.vscode
+.env.prod
+.venv/
+__pycache__/
+shared/
+dist/
+node_modules/

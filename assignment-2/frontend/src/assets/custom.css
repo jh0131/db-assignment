@@ -1,0 +1,18 @@
+body {
+    font-family: 'Open Sans', 'Noto Sans KR', sans-serif;
+    font-weight: 300;
+    letter-spacing: -0.05em;
+}
+
+.v-snackbar--variant-outlined {
+    background-color: rgba(255, 255, 255, 0.9);
+}
+.v-card-title-chip {
+    position: relative;
+    top: -1px;
+}
+
+.messages-wrap {
+    height: calc(100dvh - (16px + 64px + 16px));
+    overflow-y: scroll;
+}
